@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classificador de Matéria Jornalística</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    margin-top: 40px;
+    text-align: center;
+}
+
+h1 {
+    color: #ff4da6;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    resize: none;
+}
+
+button {
+    margin-top: 10px;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #ff4da6;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e60073;
+}
+
+.result {
+    margin-top: 20px;
+    text-align: left;
+    border: 1px solid #eee;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.highlight {
+    color: #ff4da6;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Classificador de Matéria</h1>
+
+    <textarea id="texto" placeholder="Cole a matéria aqui..."></textarea>
+    <button onclick="analisar()">Analisar</button>
+
+    <div id="resultado" class="result"></div>
+</div>
+
+<script>
+
+function classificar(texto) {
+    const palavras = texto.toLowerCase();
+
+    let score = {
+        "Política": 0,
+        "Economia e Negócios": 0,
+        "Esportes": 0,
+        "Polícia e Segurança": 0,
+        "Saúde": 0,
+        "Educação": 0,
+        "Tecnologia": 0,
+        "Entretenimento": 0,
+        "Cidades": 0
+    };
+
+    // Política (peso médio)
+    if (/governo|prefeitura|presidente|congresso/.test(palavras)) score["Política"] += 2;
+
+    // Economia (peso menor para "dinheiro")
+    if (/economia|mercado|empresa|investimento/.test(palavras)) score["Economia e Negócios"] += 2;
+    if (/dinheiro/.test(palavras)) score["Economia e Negócios"] += 1;
+
+    // Cidades (peso forte)
+    if (/cidade|bairro|trânsito|obra|mobilidade/.test(palavras)) score["Cidades"] += 3;
+
+    // Esportes
+    if (/jogo|time|campeonato/.test(palavras)) score["Esportes"] += 2;
+
+    // Polícia
+    if (/crime|polícia|assalto/.test(palavras)) score["Polícia e Segurança"] += 2;
+
+    // Saúde
+    if (/hospital|doença|médico/.test(palavras)) score["Saúde"] += 2;
+
+    // Educação
+    if (/escola|aluno|professor/.test(palavras)) score["Educação"] += 2;
+
+    // Tecnologia
+    if (/tecnologia|internet|celular/.test(palavras)) score["Tecnologia"] += 2;
+
+    // Entretenimento
+    if (/show|filme|famoso/.test(palavras)) score["Entretenimento"] += 2;
+
+    // Escolher maior pontuação
+    let melhor = "Geral e Cotidiano";
+    let maior = 0;
+
+    for (let categoria in score) {
+        if (score[categoria] > maior) {
+            maior = score[categoria];
+            melhor = categoria;
+        }
+    }
+
+    return melhor;
+}
+
+function analisar() {
+    const texto = document.getElementById("texto").value;
+
+    if (!texto.trim()) {
+        alert("Cole uma matéria primeiro!");
+        return;
+    }
+
+    // Classificação
+    const editoria = classificar(texto);
+
+    // Checklist
+    const palavrasCount = texto.trim().split(/\s+/).length;
+    const tem100 = palavrasCount > 100;
+
+    const temNumero = /\d/.test(texto);
+
+    const temNome = /\b[A-Z][a-z]+\b/.test(texto.slice(1));
+
+    // Nota
+    let nota = 0;
+    if (tem100) nota += 3;
+    if (temNumero) nota += 3;
+    if (temNome) nota += 4;
+
+    // Resultado
+    document.getElementById("resultado").innerHTML = `
+        <p><span class="highlight">Editoria:</span> ${editoria}</p>
+
+        <p><span class="highlight">Checklist:</span></p>
+        <p>${tem100 ? "✓" : "✗"} Mais de 100 palavras</p>
+        <p>${temNumero ? "✓" : "✗"} Contém números</p>
+        <p>${temNome ? "✓" : "✗"} Contém nomes próprios</p>
+
+        <p><span class="highlight">Nota:</span> ${nota}/10</p>
+    `;
+}
+
+</script>
+
+</body>
+</html>
